@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b3d91">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="dailydealsgb">
 <link rel="icon" href="data:,">
 <title>dailydealsgb — eBay Dashboard</title>
 <style>
@@ -27,6 +30,7 @@
   button,input,select,textarea{font:inherit;color:inherit}
   button{min-height:40px;cursor:pointer}
   a{color:var(--blue2)}
+  [hidden]{display:none!important}
 
   .top{background:linear-gradient(135deg,var(--blue),#123f7d 60%,#1a5fb4);color:#fff;padding:22px 18px 18px}
   .top .wrap{max-width:1080px;margin:0 auto}
@@ -42,9 +46,34 @@
   @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 
   main{max-width:1080px;margin:0 auto;padding:18px 14px 40px}
-  section{margin-top:26px}
   h2{font-size:18px;margin:0 0 4px}
-  .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
+
+  /* Home menu */
+  .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  @media(max-width:380px){.menu{grid-template-columns:1fr}}
+  .menubtn{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;
+    box-shadow:var(--shadow);min-height:44px}
+  .menubtn:active{transform:scale(.99)}
+  .menubtn .ic{flex:0 0 auto;width:46px;height:46px;border-radius:12px;background:var(--chip);
+    display:flex;align-items:center;justify-content:center;color:var(--blue2)}
+  .menubtn .ic svg{width:24px;height:24px}
+  .menubtn .tx{flex:1;min-width:0}
+  .menubtn b{display:block;font-size:16px}
+  .menubtn p{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.45}
+  .menubtn .badge{flex:0 0 auto;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;
+    background:var(--chip);color:var(--blue2)}
+  .menubtn .badge.red{background:var(--red);color:#fff}
+  .menubtn .badge.amber{background:#f79009;color:#fff}
+  .menubtn .badge.green{background:#12b76a;color:#fff}
+  .menubtn .chev{flex:0 0 auto;color:var(--muted);font-size:20px;line-height:1;margin-top:12px}
+
+  /* Section screens */
+  .screenhead{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+  .back{border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:9px 16px;font-weight:700;font-size:14px;min-height:44px}
+  .screenhead h2{font-size:20px}
 
   .alert{display:flex;gap:12px;border-radius:14px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
   .alert .dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;margin-top:5px}
@@ -67,6 +96,9 @@
   .profit{color:var(--green)!important;font-weight:700!important}
   .card a.open{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--blue2);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px}
   .card .nolink{margin-top:auto;font-size:13px;color:var(--muted);padding:10px 0 2px}
+  .statusline{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+  .statusline .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .dot.ok{background:#12b76a}.dot.warn{background:#f79009}.dot.bad{background:var(--red)}
 
   .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
   .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px}
@@ -74,7 +106,8 @@
   .search{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:var(--card)}
   .empty{display:none;color:var(--muted);padding:24px 0;text-align:center}
 
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:12px}
+  .panel h3{margin:0 0 8px;font-size:16px}
   .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
   label{font-size:13px;font-weight:600;color:var(--muted);display:grid;gap:6px}
   label input,label select,label textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px;width:100%}
@@ -83,12 +116,12 @@
   .result div{display:flex;justify-content:space-between;gap:12px}
   .result .bigrow{align-items:baseline}
   .btn{border:0;border-radius:10px;background:var(--blue2);color:#fff;font-weight:700;padding:12px 18px;min-height:48px}
-  .btn.secondary{background:var(--chip);color:var(--ink)}
-  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
   #previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   #previews img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
   .note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
   .ok{color:var(--green);font-weight:700}
+  .emptystate{color:var(--muted);font-size:14px;padding:6px 0}
 
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -114,7 +147,7 @@
       <div class="logo" aria-hidden="true"><span class="e">e</span><span class="b">b</span><span class="a">a</span><span class="y">y</span></div>
       <div class="who">
         <h1>Bilawal Khan Jadoon — dailydealsgb</h1>
-        <p>Dashboard snapshot · 11 December 2026, 15:01 GMT · Live API data connects after eBay developer approval</p>
+        <p>Dashboard snapshot · 11 December 2026, 15:18 GMT · Live API data connects after eBay developer approval</p>
       </div>
     </div>
     <div class="stats">
@@ -128,31 +161,20 @@
 
 <main>
 
-  <section aria-labelledby="alerts-h">
-    <h2 id="alerts-h">Alerts — action needed</h2>
-    <p class="sub">Red first. These need you personally; nothing here changes your eBay account.</p>
-    <div class="alert red"><span class="dot"></span><div>
-      <b>Payouts on hold — verify identity &amp; payment method by 21 December</b>
-      <p>eBay Seller Hub shows “Verify your identity — take action now” and payouts on hold because the payment method is not valid. Resolve by 21 Dec 2026 to avoid payout holds or selling restrictions. Order funds are held until 25 Dec.</p>
-    </div></div>
-    <div class="alert amber"><span class="dot"></span><div>
-      <b>Stock watch running — Christmas set &amp; Strip Blind</b>
-      <p>Supplier stock is checked twice daily (morning &amp; evening). If supplier stock falls to 5 or fewer, you get an alert straight away so the listing can be paused before it oversells.</p>
-    </div></div>
-    <div class="alert amber"><span class="dot"></span><div>
-      <b>Displayed quantity is higher than stock on tape &amp; Wolf listings</b>
-      <p>Fragile tape shows 42 rolls across two listings against 36 in stock, and Wolf shows 40 rolls against 20. As soon as one sells, reduce the other listing’s quantity.</p>
-    </div></div>
-    <div class="alert green"><span class="dot"></span><div>
-      <b>Partner listings: all 5 live at last check</b>
-      <p>BT Hybrid, EE Extender, TV Pro, BT Smart Hub 3 and BT Complete Wi-Fi Disc partner listings are checked 4 times a day; you are only notified if one ends.</p>
-    </div></div>
-  </section>
+  <!-- ============ HOME MENU ============ -->
+  <div id="screen-home">
+    <h2>Dashboard</h2>
+    <p class="sub">Tap a button to open that section. Nothing is open until you choose it.</p>
+    <div class="menu" id="menu"></div>
+  </div>
 
-  <section aria-labelledby="orders-h">
-    <h2 id="orders-h">Orders &amp; notifications</h2>
-    <p class="sub">Latest confirmed order. New orders, offers and messages will appear here once the eBay API is connected.</p>
+  <!-- ============ NOTIFICATIONS ============ -->
+  <section id="screen-notifications" hidden aria-labelledby="notif-h">
+    <div class="screenhead"><button class="back" data-home type="button">← Back</button><h2 id="notif-h">Notifications</h2></div>
+    <p class="sub">Orders, offers, messages and reviews in one place. New activity will appear here once the eBay API is connected.</p>
+
     <div class="panel">
+      <h3>Orders</h3>
       <table>
         <thead><tr><th>Order</th><th>Item</th><th class="num">Total</th><th>Status</th></tr></thead>
         <tbody>
@@ -164,26 +186,131 @@
           </tr>
         </tbody>
       </table>
-      <p class="note">Offers: none waiting at last check. Messages: the EE Extender enquiry thread is closed (buyer bought elsewhere). Reviews: none yet.</p>
     </div>
+
+    <div class="panel">
+      <h3>Offers</h3>
+      <p class="emptystate">No offers waiting at last check.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Messages</h3>
+      <p class="emptystate">No reply outstanding. The EE Extender enquiry thread is closed — that buyer bought elsewhere.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Reviews</h3>
+      <p class="emptystate">No reviews yet.</p>
+    </div>
+    <p class="note">Last confirmed check: 11 December 2026. Live order, offer and message notifications start when the eBay API connects after developer approval.</p>
   </section>
 
-  <section aria-labelledby="listings-h">
-    <h2 id="listings-h">All listings</h2>
+  <!-- ============ ALERTS ============ -->
+  <section id="screen-alerts" hidden aria-labelledby="alerts-h">
+    <div class="screenhead"><button class="back" data-home type="button">← Back</button><h2 id="alerts-h">Alerts — action needed</h2></div>
+    <p class="sub">Red first. These need you personally; nothing here changes your eBay account.</p>
+    <div class="alert red"><span class="dot"></span><div>
+      <b>Payouts on hold — verify identity &amp; payment method by 21 December</b>
+      <p>eBay Seller Hub shows “Verify your identity — take action now” and payouts on hold because the payment method is not valid. Resolve by 21 Dec 2026 to avoid payout holds or selling restrictions. Order funds are held until 25 Dec.</p>
+    </div></div>
+    <div class="alert amber"><span class="dot"></span><div>
+      <b>Dropship stock watch running — Christmas set &amp; Strip Blind</b>
+      <p>Supplier stock is checked twice daily (morning ~09:00 &amp; evening ~20:00). If supplier stock falls to 5 or fewer, you get an alert straight away so the listing can be paused before it oversells. Details in the Dropship Stock section.</p>
+    </div></div>
+    <div class="alert amber"><span class="dot"></span><div>
+      <b>Displayed quantity is higher than stock on tape &amp; Wolf listings</b>
+      <p>Fragile tape shows 42 rolls across two listings against 36 in stock, and Wolf shows 40 rolls against 20. As soon as one sells, reduce the other listing’s quantity.</p>
+    </div></div>
+    <div class="alert green"><span class="dot"></span><div>
+      <b>Partner listings: all 5 live at last check</b>
+      <p>BT Hybrid, EE Extender, TV Pro, BT Smart Hub 3 and BT Complete Wi-Fi Disc partner listings are checked 4 times a day; you are only notified if one ends.</p>
+    </div></div>
+  </section>
+
+  <!-- ============ LISTINGS ============ -->
+  <section id="screen-listings" hidden aria-labelledby="listings-h">
+    <div class="screenhead"><button class="back" data-home type="button">← Back</button><h2 id="listings-h">All listings</h2></div>
     <p class="sub">Prices, stock and profit per sale as last confirmed. Tap “Open on eBay” to view the live listing.</p>
     <div class="tools">
       <input class="search" id="q" type="search" placeholder="Search listings…" aria-label="Search listings">
-      <button class="chip" data-f="all" aria-pressed="true">All</button>
-      <button class="chip" data-f="networking" aria-pressed="false">Networking</button>
-      <button class="chip" data-f="dropship" aria-pressed="false">Dropship</button>
-      <button class="chip" data-f="packaging" aria-pressed="false">Packaging</button>
+      <button class="chip" data-f="all" aria-pressed="true" type="button">All</button>
+      <button class="chip" data-f="networking" aria-pressed="false" type="button">Networking</button>
+      <button class="chip" data-f="dropship" aria-pressed="false" type="button">Dropship</button>
+      <button class="chip" data-f="packaging" aria-pressed="false" type="button">Packaging</button>
     </div>
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty">No listings match that search.</p>
   </section>
 
-  <section aria-labelledby="calc-h">
-    <h2 id="calc-h">Profit calculator</h2>
+  <!-- ============ DROPSHIP STOCK ============ -->
+  <section id="screen-dropship" hidden aria-labelledby="dropship-h">
+    <div class="screenhead"><button class="back" data-home type="button">← Back</button><h2 id="dropship-h">Dropship stock alerts</h2></div>
+    <p class="sub">Both dropship products are watched so a listing never sells something the supplier has run out of.</p>
+
+    <div class="alert green"><span class="dot"></span><div>
+      <b>Stock check is running — twice a day</b>
+      <p>Supplier stock is checked every morning (~09:00) and evening (~20:00). The moment supplier stock is <b>5 or fewer</b>, or a design ends, you get an alert straight away and reminders keep coming until you reply OK — so the listing can be paused or removed in time.</p>
+    </div></div>
+
+    <div class="grid">
+      <article class="card">
+        <span class="tag">Dropship · Seasonal</span>
+        <h3>3 Pcs Christmas Toilet Seat Cover Set — Santa &amp; Snowman</h3>
+        <div class="price">£10.72 <small>Free postage</small></div>
+        <div class="statusline"><span class="dot ok"></span> Supplier stock OK — more than 10 available (11 Dec)</div>
+        <div class="rows">
+          <div><span>Our stock shown</span><b>Santa 3 · Snowman 3</b></div>
+          <div><span>Supplier cost</span><b>£7.05 (ships direct, free)</b></div>
+          <div><span>Supplier item</span><b>285596059432</b></div>
+          <div><span>eBay fee</span><b>£1.67</b></div>
+          <div><span>Profit per sale</span><b class="profit">£2.00</b></div>
+          <div><span>Alert when</span><b>Supplier ≤ 5 or a design ends</b></div>
+          <div><span>Last posting</span><b>Royal Mail Tracked 48 — Sat 19 Dec</b></div>
+        </div>
+        <a class="open" href="https://www.ebay.co.uk/itm/227657329297" target="_blank" rel="noopener">Open our listing on eBay</a>
+      </article>
+
+      <article class="card">
+        <span class="tag">Dropship</span>
+        <h3>Plastic Fly Insect Door Curtain Strip Blind 90 × 200cm</h3>
+        <div class="price">£10.65 <small>Free postage · colour random</small></div>
+        <div class="statusline"><span class="dot ok"></span> Stock watch running — no low-stock alert so far</div>
+        <div class="rows">
+          <div><span>Our stock shown</span><b>3</b></div>
+          <div><span>Supplier cost</span><b>£6.99 (ships direct, free)</b></div>
+          <div><span>Supplier item</span><b>143636060778</b></div>
+          <div><span>eBay fee</span><b>£1.67</b></div>
+          <div><span>Profit per sale</span><b class="profit">£2.00</b></div>
+          <div><span>Alert when</span><b>Supplier ≤ 5</b></div>
+          <div><span>Note</span><b>Colour is random — no colour choice</b></div>
+        </div>
+        <a class="open" href="https://www.ebay.co.uk/itm/227657388358" target="_blank" rel="noopener">Open our listing on eBay</a>
+      </article>
+    </div>
+    <p class="note">Supplier sends nothing in the parcel — when an order comes in, the supplier ships direct to the customer and only the supplier’s tracking number goes into eBay.</p>
+  </section>
+
+  <!-- ============ PARTNER WATCH ============ -->
+  <section id="screen-partner" hidden aria-labelledby="partner-h">
+    <div class="screenhead"><button class="back" data-home type="button">← Back</button><h2 id="partner-h">Partner stock watch</h2></div>
+    <p class="sub">Checked 4 times a day. You are only alerted if a partner listing ends.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Partner listing</th><th>Our listing</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/115752149897" target="_blank" rel="noopener">BT Hybrid Connect</a></td><td data-l="Ours">£9.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116974812232" target="_blank" rel="noopener">EE Extender</a></td><td data-l="Ours">£107.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116146808035" target="_blank" rel="noopener">TV Pro</a></td><td data-l="Ours">£136.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/117456413056" target="_blank" rel="noopener">BT Smart Hub 3</a></td><td data-l="Ours">£50.50 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116270502078" target="_blank" rel="noopener">BT Complete Wi-Fi Disc</a></td><td data-l="Ours">£64.50 · qty 1</td><td data-l="Status" class="ok">Live</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ CALCULATOR ============ -->
+  <section id="screen-calculator" hidden aria-labelledby="calc-h">
+    <div class="screenhead"><button class="back" data-home type="button">← Back</button><h2 id="calc-h">Profit calculator</h2></div>
     <p class="sub">Enter your cost and the profit you want — the listing price works itself out (eBay fee 12.8% + £0.30 included).</p>
     <div class="panel">
       <div class="form">
@@ -202,8 +329,9 @@
     </div>
   </section>
 
-  <section aria-labelledby="add-h">
-    <h2 id="add-h">Add a new product</h2>
+  <!-- ============ ADD PRODUCT ============ -->
+  <section id="screen-add" hidden aria-labelledby="add-h">
+    <div class="screenhead"><button class="back" data-home type="button">← Back</button><h2 id="add-h">Add a new product</h2></div>
     <p class="sub">Fill this in, add your pictures, then copy the product brief and send it to Muse — the listing is prepared from it and only published with your approval.</p>
     <div class="panel">
       <div class="form">
@@ -232,31 +360,75 @@
     </div>
   </section>
 
-  <section aria-labelledby="partner-h">
-    <h2 id="partner-h">Partner stock watch</h2>
-    <p class="sub">Checked 4 times a day. You are only alerted if a partner listing ends.</p>
-    <div class="panel">
-      <table>
-        <thead><tr><th>Partner listing</th><th>Our listing</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/115752149897" target="_blank" rel="noopener">BT Hybrid Connect</a></td><td data-l="Ours">£9.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
-          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116974812232" target="_blank" rel="noopener">EE Extender</a></td><td data-l="Ours">£107.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
-          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116146808035" target="_blank" rel="noopener">TV Pro</a></td><td data-l="Ours">£136.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
-          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/117456413056" target="_blank" rel="noopener">BT Smart Hub 3</a></td><td data-l="Ours">£50.50 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
-          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116270502078" target="_blank" rel="noopener">BT Complete Wi-Fi Disc</a></td><td data-l="Ours">£64.50 · qty 1</td><td data-l="Status" class="ok">Live</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
 </main>
 
 <footer>
   <p><b>Keep this dashboard one tap away:</b> open the link, then use your browser’s “Add to Home screen” (phone) or bookmark it (laptop) — it opens straight to this page every time.</p>
-  <p>Snapshot from 11 December 2026, 15:01 GMT. Prices and stock change on eBay between checks; the “Open on eBay” buttons always show the live listing. Read-only — this page never changes your eBay account.</p>
+  <p>Snapshot from 11 December 2026, 15:18 GMT. Prices and stock change on eBay between checks; the “Open on eBay” buttons always show the live listing. Read-only — this page never changes your eBay account.</p>
 </footer>
 
 <script>
+/* ---------- Home menu ---------- */
+var ICONS = {
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>'
+};
+var MENU = [
+  {id:'notifications', icon:'bell', title:'Notifications', badge:'1 order', badgeClass:'',
+   detail:'Orders, offers, messages & reviews. Latest: BT Hybrid ×2 dispatched, delivery 14–19 Dec.'},
+  {id:'alerts', icon:'alert', title:'Alerts', badge:'Action', badgeClass:'red',
+   detail:'Payouts on hold — verify identity & payment method by 21 December.'},
+  {id:'listings', icon:'list', title:'All Listings', badge:'12 live', badgeClass:'',
+   detail:'Every listing with price, stock and profit per sale. Search & filter inside.'},
+  {id:'dropship', icon:'box', title:'Dropship Stock Alerts', badge:'Watching', badgeClass:'green',
+   detail:'Christmas set & Strip Blind — supplier stock checked morning & evening, alert at 5 or fewer.'},
+  {id:'partner', icon:'eye', title:'Partner Stock Watch', badge:'5 live', badgeClass:'green',
+   detail:'5 partner listings checked 4× a day. Alert only if one ends.'},
+  {id:'calculator', icon:'calc', title:'Profit Calculator', badge:'', badgeClass:'',
+   detail:'Cost + profit you want = exact listing price, eBay fees included.'},
+  {id:'add', icon:'plus', title:'Add New Product', badge:'', badgeClass:'',
+   detail:'Pictures, cost price and target profit — listing prepared for your approval.'}
+];
+
+var menu = document.getElementById('menu');
+MENU.forEach(function(m){
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'menubtn';
+  b.setAttribute('aria-label', 'Open ' + m.title);
+  b.innerHTML =
+    '<span class="ic">' + ICONS[m.icon] + '</span>' +
+    '<span class="tx"><b>' + m.title + '</b><p>' + m.detail + '</p></span>' +
+    (m.badge ? '<span class="badge ' + m.badgeClass + '">' + m.badge + '</span>' : '') +
+    '<span class="chev" aria-hidden="true">›</span>';
+  b.addEventListener('click', function(){ showScreen(m.id); });
+  menu.appendChild(b);
+});
+
+function showScreen(id){
+  document.getElementById('screen-home').hidden = true;
+  MENU.forEach(function(m){
+    document.getElementById('screen-' + m.id).hidden = (m.id !== id);
+  });
+  window.scrollTo(0, 0);
+}
+function showHome(){
+  MENU.forEach(function(m){
+    document.getElementById('screen-' + m.id).hidden = true;
+  });
+  document.getElementById('screen-home').hidden = false;
+  window.scrollTo(0, 0);
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-home]'), function(b){
+  b.addEventListener('click', showHome);
+});
+
+/* ---------- Listings ---------- */
 var LISTINGS = [
   {cat:"dropship", tag:"Dropship · Seasonal", name:"3 Pcs Christmas Toilet Seat Cover Set — Santa & Snowman", price:"£10.72", post:"Free postage", rows:[["Stock","Santa 3 · Snowman 3"],["Supplier cost","£7.05"],["eBay fee","£1.67"],["Profit per sale","£2.00"]], profitRow:3, url:"https://www.ebay.co.uk/itm/227657329297", item:"227657329297"},
   {cat:"dropship", tag:"Dropship", name:"Plastic Fly Insect Door Curtain Strip Blind 90 × 200cm", price:"£10.65", post:"Free postage · colour random", rows:[["Stock","3"],["Supplier cost","£6.99"],["eBay fee","£1.67"],["Profit per sale","£2.00"]], profitRow:3, url:"https://www.ebay.co.uk/itm/227657388358", item:"227657388358"},
@@ -316,6 +488,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(chip){
   });
 });
 
+/* ---------- Calculator & Add product ---------- */
 function money(n){ return '£' + n.toFixed(2); }
 function num(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
 
