@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b3d91">
+<link rel="icon" href="data:,">
+<title>dailydealsgb — eBay Dashboard</title>
+<style>
+  :root{
+    --bg:#eef1f6; --card:#ffffff; --ink:#14213d; --muted:#5b6b82; --line:#dde4ee;
+    --blue:#0b3d91; --blue2:#1463d8; --red:#d92d20; --amber:#b54708; --amberbg:#fffaeb;
+    --green:#067647; --greenbg:#ecfdf3; --redbg:#fef3f2; --chip:#e8eef7;
+    --shadow:0 1px 3px rgba(16,24,40,.08),0 4px 14px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1320; --card:#16203a; --ink:#eef2fa; --muted:#a7b4c9; --line:#2a3a5c;
+      --blue:#0b2f6e; --blue2:#5b9bff; --chip:#22345a; --amberbg:#3a2c10; --greenbg:#0e2f22; --redbg:#3a1714;
+      --shadow:none; }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{min-height:40px;cursor:pointer}
+  a{color:var(--blue2)}
+
+  .top{background:linear-gradient(135deg,var(--blue),#123f7d 60%,#1a5fb4);color:#fff;padding:22px 18px 18px}
+  .top .wrap{max-width:1080px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-size:30px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+  .logo .e{color:#ff5a4e}.logo .b{color:#5b9bff}.logo .a{color:#f5c518}.logo .y{color:#4ade80}
+  .who h1{font-size:19px;margin:0;font-weight:700}
+  .who p{margin:2px 0 0;font-size:13px;color:#c9d9f2}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:24px;line-height:1.1}
+  .stat span{font-size:12px;color:#c9d9f2}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  main{max-width:1080px;margin:0 auto;padding:18px 14px 40px}
+  section{margin-top:26px}
+  h2{font-size:18px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+
+  .alert{display:flex;gap:12px;border-radius:14px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+  .alert .dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;margin-top:5px}
+  .alert.red{background:var(--redbg)} .alert.red .dot{background:var(--red)}
+  .alert.amber{background:var(--amberbg)} .alert.amber .dot{background:#f79009}
+  .alert.green{background:var(--greenbg)} .alert.green .dot{background:#12b76a}
+  .alert b{display:block;font-size:15px}
+  .alert p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.45}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  @media(max-width:380px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+  .card .tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--chip);color:var(--blue2);border-radius:999px;padding:4px 10px}
+  .card h3{margin:0;font-size:16px;line-height:1.35}
+  .price{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  .price small{font-size:13px;font-weight:600;color:var(--muted)}
+  .rows{font-size:13.5px;color:var(--muted);display:grid;gap:4px}
+  .rows div{display:flex;justify-content:space-between;gap:12px}
+  .rows b{color:var(--ink);font-weight:600;text-align:right}
+  .profit{color:var(--green)!important;font-weight:700!important}
+  .card a.open{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--blue2);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px}
+  .card .nolink{margin-top:auto;font-size:13px;color:var(--muted);padding:10px 0 2px}
+
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px}
+  .chip[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .search{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:var(--card)}
+  .empty{display:none;color:var(--muted);padding:24px 0;text-align:center}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  label{font-size:13px;font-weight:600;color:var(--muted);display:grid;gap:6px}
+  label input,label select,label textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px;width:100%}
+  .result{margin-top:16px;background:var(--chip);border-radius:12px;padding:16px;display:grid;gap:6px;font-size:14.5px}
+  .result .big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .result div{display:flex;justify-content:space-between;gap:12px}
+  .result .bigrow{align-items:baseline}
+  .btn{border:0;border-radius:10px;background:var(--blue2);color:#fff;font-weight:700;padding:12px 18px;min-height:48px}
+  .btn.secondary{background:var(--chip);color:var(--ink)}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  #previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  #previews img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
+  .ok{color:var(--green);font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  @media(max-width:640px){
+    table,thead,tbody,tr,td{display:block}
+    thead{display:none}
+    tr{border-bottom:1px solid var(--line);padding:10px 0}
+    td{border:0;padding:3px 0}
+    td.num{text-align:left}
+    td::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase}
+    td:first-child::before{content:""}
+  }
+  footer{max-width:1080px;margin:0 auto;padding:0 14px 34px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span class="e">e</span><span class="b">b</span><span class="a">a</span><span class="y">y</span></div>
+      <div class="who">
+        <h1>Bilawal Khan Jadoon — dailydealsgb</h1>
+        <p>Dashboard snapshot · 11 December 2026, 15:01 GMT · Live API data connects after eBay developer approval</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>12</b><span>Live listings</span></div>
+      <div class="stat"><b>1</b><span>Order to track</span></div>
+      <div class="stat"><b>2</b><span>Dropship products</span></div>
+      <div class="stat"><b>21 Dec</b><span>Action deadline</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section aria-labelledby="alerts-h">
+    <h2 id="alerts-h">Alerts — action needed</h2>
+    <p class="sub">Red first. These need you personally; nothing here changes your eBay account.</p>
+    <div class="alert red"><span class="dot"></span><div>
+      <b>Payouts on hold — verify identity &amp; payment method by 21 December</b>
+      <p>eBay Seller Hub shows “Verify your identity — take action now” and payouts on hold because the payment method is not valid. Resolve by 21 Dec 2026 to avoid payout holds or selling restrictions. Order funds are held until 25 Dec.</p>
+    </div></div>
+    <div class="alert amber"><span class="dot"></span><div>
+      <b>Stock watch running — Christmas set &amp; Strip Blind</b>
+      <p>Supplier stock is checked twice daily (morning &amp; evening). If supplier stock falls to 5 or fewer, you get an alert straight away so the listing can be paused before it oversells.</p>
+    </div></div>
+    <div class="alert amber"><span class="dot"></span><div>
+      <b>Displayed quantity is higher than stock on tape &amp; Wolf listings</b>
+      <p>Fragile tape shows 42 rolls across two listings against 36 in stock, and Wolf shows 40 rolls against 20. As soon as one sells, reduce the other listing’s quantity.</p>
+    </div></div>
+    <div class="alert green"><span class="dot"></span><div>
+      <b>Partner listings: all 5 live at last check</b>
+      <p>BT Hybrid, EE Extender, TV Pro, BT Smart Hub 3 and BT Complete Wi-Fi Disc partner listings are checked 4 times a day; you are only notified if one ends.</p>
+    </div></div>
+  </section>
+
+  <section aria-labelledby="orders-h">
+    <h2 id="orders-h">Orders &amp; notifications</h2>
+    <p class="sub">Latest confirmed order. New orders, offers and messages will appear here once the eBay API is connected.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Order</th><th>Item</th><th class="num">Total</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr>
+            <td data-l="Order"><b>24-15536-36502</b><br><span style="color:var(--muted)">10 Dec 2026</span></td>
+            <td data-l="Item">BT Hybrid Connect × 2</td>
+            <td class="num" data-l="Total">£23.98</td>
+            <td data-l="Status">Dispatched · Tracking <b>YD157161060GB</b><br><span style="color:var(--muted)">Estimated delivery 14–19 Dec · Funds on hold until 25 Dec · Real profit £10.81</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Offers: none waiting at last check. Messages: the EE Extender enquiry thread is closed (buyer bought elsewhere). Reviews: none yet.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="listings-h">
+    <h2 id="listings-h">All listings</h2>
+    <p class="sub">Prices, stock and profit per sale as last confirmed. Tap “Open on eBay” to view the live listing.</p>
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="Search listings…" aria-label="Search listings">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="networking" aria-pressed="false">Networking</button>
+      <button class="chip" data-f="dropship" aria-pressed="false">Dropship</button>
+      <button class="chip" data-f="packaging" aria-pressed="false">Packaging</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty">No listings match that search.</p>
+  </section>
+
+  <section aria-labelledby="calc-h">
+    <h2 id="calc-h">Profit calculator</h2>
+    <p class="sub">Enter your cost and the profit you want — the listing price works itself out (eBay fee 12.8% + £0.30 included).</p>
+    <div class="panel">
+      <div class="form">
+        <label>Cost price (£)<input id="c-cost" type="number" inputmode="decimal" min="0" step="0.01" value="7.05"></label>
+        <label>Profit you want (£)<input id="c-profit" type="number" inputmode="decimal" min="0" step="0.01" value="2.00"></label>
+        <label>Postage
+          <select id="c-post">
+            <option value="free" selected>Free postage (you pay label)</option>
+            <option value="buyer">Buyer pays postage</option>
+          </select>
+        </label>
+        <label>Label cost (£)<input id="c-label" type="number" inputmode="decimal" min="0" step="0.01" value="0"></label>
+      </div>
+      <div class="result" id="c-result" aria-live="polite"></div>
+      <p class="note">Free postage with a supplier who ships direct: label cost £0. If you post it yourself, enter the real label price (e.g. InPost £2.69 up to 1kg, Royal Mail Tracked 48 £2.90).</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="add-h">
+    <h2 id="add-h">Add a new product</h2>
+    <p class="sub">Fill this in, add your pictures, then copy the product brief and send it to Muse — the listing is prepared from it and only published with your approval.</p>
+    <div class="panel">
+      <div class="form">
+        <label>Product name<input id="p-name" type="text" placeholder="e.g. Plastic Fly Door Curtain 90 × 200cm"></label>
+        <label>Your cost price (£)<input id="p-cost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="6.99"></label>
+        <label>Profit you want (£)<input id="p-profit" type="number" inputmode="decimal" min="0" step="0.01" placeholder="2.00"></label>
+        <label>Postage
+          <select id="p-post">
+            <option value="Free postage">Free postage</option>
+            <option value="Buyer pays postage">Buyer pays postage</option>
+          </select>
+        </label>
+        <label>Quantity<input id="p-qty" type="number" inputmode="numeric" min="1" step="1" placeholder="3"></label>
+        <label>Product pictures<input id="p-pics" type="file" accept="image/*" multiple></label>
+      </div>
+      <div id="previews" aria-live="polite"></div>
+      <label style="margin-top:12px">Anything else Muse should know
+        <textarea id="p-notes" rows="3" placeholder="Colour, size, supplier link, dispatch time…"></textarea>
+      </label>
+      <div class="result" id="p-result" aria-live="polite"></div>
+      <div class="btnrow">
+        <button class="btn" id="p-copy" type="button">Copy product brief</button>
+        <span class="note" id="p-copied" role="status"></span>
+      </div>
+      <p class="note">Pictures stay on your phone in this page — attach the same pictures when you send the brief to Muse.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="partner-h">
+    <h2 id="partner-h">Partner stock watch</h2>
+    <p class="sub">Checked 4 times a day. You are only alerted if a partner listing ends.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Partner listing</th><th>Our listing</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/115752149897" target="_blank" rel="noopener">BT Hybrid Connect</a></td><td data-l="Ours">£9.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116974812232" target="_blank" rel="noopener">EE Extender</a></td><td data-l="Ours">£107.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116146808035" target="_blank" rel="noopener">TV Pro</a></td><td data-l="Ours">£136.00 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/117456413056" target="_blank" rel="noopener">BT Smart Hub 3</a></td><td data-l="Ours">£50.50 · qty 3</td><td data-l="Status" class="ok">Live</td></tr>
+          <tr><td data-l="Partner"><a href="https://www.ebay.co.uk/itm/116270502078" target="_blank" rel="noopener">BT Complete Wi-Fi Disc</a></td><td data-l="Ours">£64.50 · qty 1</td><td data-l="Status" class="ok">Live</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><b>Keep this dashboard one tap away:</b> open the link, then use your browser’s “Add to Home screen” (phone) or bookmark it (laptop) — it opens straight to this page every time.</p>
+  <p>Snapshot from 11 December 2026, 15:01 GMT. Prices and stock change on eBay between checks; the “Open on eBay” buttons always show the live listing. Read-only — this page never changes your eBay account.</p>
+</footer>
+
+<script>
+var LISTINGS = [
+  {cat:"dropship", tag:"Dropship · Seasonal", name:"3 Pcs Christmas Toilet Seat Cover Set — Santa & Snowman", price:"£10.72", post:"Free postage", rows:[["Stock","Santa 3 · Snowman 3"],["Supplier cost","£7.05"],["eBay fee","£1.67"],["Profit per sale","£2.00"]], profitRow:3, url:"https://www.ebay.co.uk/itm/227657329297", item:"227657329297"},
+  {cat:"dropship", tag:"Dropship", name:"Plastic Fly Insect Door Curtain Strip Blind 90 × 200cm", price:"£10.65", post:"Free postage · colour random", rows:[["Stock","3"],["Supplier cost","£6.99"],["eBay fee","£1.67"],["Profit per sale","£2.00"]], profitRow:3, url:"https://www.ebay.co.uk/itm/227657388358", item:"227657388358"},
+  {cat:"networking", tag:"Networking", name:"EE Extender", price:"£107.00", post:"Buyer pays postage", rows:[["Stock","3"],["Cost","£85.00"],["Profit per sale","≈ £7.26"]], profitRow:2, url:"https://www.ebay.co.uk/itm/227653390700", item:"227653390700"},
+  {cat:"networking", tag:"Networking", name:"TV Pro", price:"£136.00", post:"Buyer pays postage", rows:[["Stock","3"],["Cost","£110.00"],["Profit per sale","£8.06"]], profitRow:2, item:"227653402348"},
+  {cat:"networking", tag:"Networking", name:"BT Complete Wi-Fi Disc", price:"£64.50", post:"Buyer pays postage", rows:[["Stock","1"],["Cost","£45.00"],["Profit per sale","£10.20"]], profitRow:2, url:"https://www.ebay.co.uk/itm/227654213925", item:"227654213925"},
+  {cat:"networking", tag:"Networking", name:"BT Smart Hub 3", price:"£50.50", post:"Buyer pays postage", rows:[["Stock","3"],["Cost","£35.00"],["Target profit","£8.00"]], profitRow:2, url:"https://www.ebay.co.uk/itm/227654144149", item:"227654144149"},
+  {cat:"networking", tag:"Networking", name:"BT Hybrid Connect", price:"£9.00", post:"Buyer pays postage", rows:[["Stock","3 (2 sold)"],["First order","£23.98 for 2"]], profitRow:-1, url:"https://www.ebay.co.uk/itm/227653357857", item:"227653357857"},
+  {cat:"packaging", tag:"Packaging", name:"FRAGILE Printed Packaging Tape 48mm × 66m — 6 / 12 / 18 rolls", price:"£6.34 – £16.79", post:"Buyer pays postage", rows:[["6 rolls","£6.34 + £2.90 · profit £2.00"],["12 rolls","£11.63 + £3.75 · profit £4.00"],["18 rolls","£16.79 + £3.75 · profit £6.00"]], profitRow:-1, item:"227656513635"},
+  {cat:"packaging", tag:"Packaging", name:"6 × FRAGILE Printed Packaging Tape 48mm × 66m (396m total)", price:"£10.15", post:"Free postage", rows:[["Stock","1 pack"],["Profit per sale","£3.00"]], profitRow:1, url:"https://www.ebay.co.uk/itm/227656521496", item:"227656521496"},
+  {cat:"packaging", tag:"Packaging", name:"Wolf Bin Bags BB78-50 — Pack of 1 / Pack of 2", price:"£9.35 / £13.36", post:"Free postage", rows:[["Pack of 1","qty 10 · target profit £3.00"],["Pack of 2","qty 5 · target profit £5.00"],["Cost","£1.50 per roll"]], profitRow:-1, item:"227656433755"},
+  {cat:"packaging", tag:"Packaging", name:"Wolf Bin Bags — older listing A", price:"£6.50", post:"See listing", rows:[["Status","Live — decision pending"]], profitRow:-1, item:"227656376458"},
+  {cat:"packaging", tag:"Packaging", name:"Wolf Bin Bags — older listing B", price:"£16.99", post:"See listing", rows:[["Status","Live — decision pending"]], profitRow:-1, item:"227656369771"}
+];
+
+var grid = document.getElementById('grid');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+LISTINGS.forEach(function(l){
+  var card = document.createElement('article');
+  card.className = 'card';
+  card.dataset.cat = l.cat;
+  card.dataset.name = l.name.toLowerCase();
+  var rows = l.rows.map(function(r,i){
+    return '<div><span>'+esc(r[0])+'</span><b'+(i===l.profitRow?' class="profit"':'')+'>'+esc(r[1])+'</b></div>';
+  }).join('');
+  card.innerHTML =
+    '<span class="tag">'+esc(l.tag)+'</span>' +
+    '<h3>'+esc(l.name)+'</h3>' +
+    '<div class="price">'+esc(l.price)+' <small>'+esc(l.post)+'</small></div>' +
+    '<div class="rows">'+rows+'<div><span>eBay item</span><b>'+esc(l.item)+'</b></div></div>' +
+    (l.url
+      ? '<a class="open" href="'+l.url+'" target="_blank" rel="noopener">Open on eBay</a>'
+      : '<div class="nolink">Search item '+esc(l.item)+' in Seller Hub to open it.</div>');
+  grid.appendChild(card);
+});
+
+var filter = 'all';
+function applyFilter(){
+  var q = document.getElementById('q').value.trim().toLowerCase();
+  var shown = 0;
+  Array.prototype.forEach.call(grid.children, function(card){
+    var ok = (filter==='all' || card.dataset.cat===filter) &&
+             (!q || card.dataset.name.indexOf(q) !== -1);
+    card.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  });
+  document.getElementById('empty').style.display = shown ? 'none' : 'block';
+}
+document.getElementById('q').addEventListener('input', applyFilter);
+Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(chip){
+  chip.addEventListener('click', function(){
+    filter = chip.dataset.f;
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){
+      c.setAttribute('aria-pressed', c===chip ? 'true' : 'false');
+    });
+    applyFilter();
+  });
+});
+
+function money(n){ return '£' + n.toFixed(2); }
+function num(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
+
+/* Price so that: price - cost - label - (12.8% of price + £0.30) = profit.
+   Buyer-pays postage: label is covered by the postage the buyer pays, so it drops out. */
+function listingPrice(cost, profit, label){
+  return (cost + profit + label + 0.30) / 0.872;
+}
+
+function calc(){
+  var cost = num('c-cost'), profit = num('c-profit');
+  var free = document.getElementById('c-post').value === 'free';
+  var label = free ? num('c-label') : 0;
+  var price = listingPrice(cost, profit, label);
+  var fee = price * 0.128 + 0.30;
+  document.getElementById('c-result').innerHTML =
+    '<div class="bigrow"><span>List at</span><span class="big">'+money(price)+'</span></div>' +
+    '<div><span>Postage</span><b>'+(free ? 'Free' : 'Buyer pays')+'</b></div>' +
+    '<div><span>eBay fee (12.8% + £0.30)</span><b>− '+money(fee)+'</b></div>' +
+    '<div><span>Your cost</span><b>− '+money(cost)+'</b></div>' +
+    (free && label > 0 ? '<div><span>Label</span><b>− '+money(label)+'</b></div>' : '') +
+    '<div><span>Profit per sale</span><b class="profit">'+money(profit)+'</b></div>';
+}
+['c-cost','c-profit','c-post','c-label'].forEach(function(id){
+  document.getElementById(id).addEventListener('input', calc);
+  document.getElementById(id).addEventListener('change', calc);
+});
+calc();
+
+function productCalc(){
+  var cost = num('p-cost'), profit = num('p-profit');
+  var el = document.getElementById('p-result');
+  if (!cost && !profit){
+    el.innerHTML = '<div><span>Suggested listing price</span><b>Enter cost &amp; profit above</b></div>';
+    return;
+  }
+  var price = listingPrice(cost, profit, 0);
+  el.innerHTML =
+    '<div class="bigrow"><span>Suggested listing price</span><span class="big">'+money(price)+'</span></div>' +
+    '<div><span>Postage</span><b>'+esc(document.getElementById('p-post').value)+'</b></div>' +
+    '<div><span>Profit per sale</span><b class="profit">'+money(profit)+'</b></div>';
+}
+['p-cost','p-profit','p-post'].forEach(function(id){
+  document.getElementById(id).addEventListener('input', productCalc);
+  document.getElementById(id).addEventListener('change', productCalc);
+});
+productCalc();
+
+document.getElementById('p-pics').addEventListener('change', function(e){
+  var box = document.getElementById('previews');
+  box.innerHTML = '';
+  Array.prototype.forEach.call(e.target.files, function(file){
+    var img = document.createElement('img');
+    img.alt = file.name;
+    img.src = URL.createObjectURL(file);
+    box.appendChild(img);
+  });
+});
+
+document.getElementById('p-copy').addEventListener('click', function(){
+  var cost = num('p-cost'), profit = num('p-profit');
+  var price = (cost || profit) ? money(listingPrice(cost, profit, 0)) : '(not calculated)';
+  var pics = document.getElementById('p-pics').files.length;
+  var brief = [
+    'New eBay product — please prepare the listing (publish only with my approval).',
+    'Product: ' + (document.getElementById('p-name').value.trim() || '(name to confirm)'),
+    'My cost price: ' + money(cost),
+    'Profit I want: ' + money(profit),
+    'Suggested listing price: ' + price,
+    'Postage: ' + document.getElementById('p-post').value,
+    'Quantity: ' + (document.getElementById('p-qty').value || '(to confirm)'),
+    'Pictures: ' + pics + ' attached with this message',
+    'Notes: ' + (document.getElementById('p-notes').value.trim() || '—')
+  ].join('\n');
+  var done = function(){
+    document.getElementById('p-copied').textContent = 'Copied — paste it to Muse with your pictures.';
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(brief).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = brief; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); done();
+  }
+});
+</script>
+</body>
+</html>
